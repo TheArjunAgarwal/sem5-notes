@@ -1544,7 +1544,7 @@ Let $t$ be a node of $T$ and let $T_1, T_2, dots, T_l$ be the components of $T -
   Graphs of tree-width $<= k$ are $<= k$ degenerate, $k+1$-colorable and have atmost $k n$ edges.
 ]
 
-Note, this tells that even if our algorihtm has edges in runtime, we can still talk about it in terms of vertices (as number of edges is linear in $n$) given bounded tree-width.
+Note, this tells that even if our algorithm has edges in runtime, we can still talk about it in terms of vertices (as number of edges is linear in $n$) given bounded tree-width.
 
 Note, this doesn't go the other way. A simple counter example is the grid graph which is $2$-degenerate but doesn't have bounded tree-width.
 
@@ -1722,7 +1722,7 @@ How do we combine this to form an algorithm?
 #table(
   columns: 3,
   [*What we show*], [*What it rules out*], [*Assuming*],
-  [Para NP Hard], [even an XP algorihtm], [P $!=$ NP],
+  [Para NP Hard], [even an XP algorithm], [P $!=$ NP],
   [W[1], W[2], W[t] hard], [FPT, kernals], [FPT $!=$ W[1]],
   [FPT, no polynomial kernals], [polynomial kernels], [NP $subset.eq.not$ coNP/Poly ($equiv$ CoNP $subset.eq.not$ NP/Poly)],
   [Polynomial kernals at best $O(k^c)$], [kernals of size $O(k^(c - epsilon))$], [NP $subset.eq.not$ coNP/Poly ($equiv$ CoNP $subset.eq.not$ NP/Poly)],
@@ -1739,8 +1739,8 @@ How do we combine this to form an algorithm?
 ]
 
 #definition(title: "Parametrized Reduction")[
-  A _parametrized reduction_ from A to B is an algorihtm that maps each instance of $(x,k)$ of A to an instance $(x',k')$ of B, such that:
-  - the reduction algorihtm runs in $O^*(f(k))$ for some computable $f$.
+  A _parametrized reduction_ from A to B is an algorithm that maps each instance of $(x,k)$ of A to an instance $(x',k')$ of B, such that:
+  - the reduction algorithm runs in $O^*(f(k))$ for some computable $f$.
   - $|x'| <= "poly"(|x|) f(k)$ for some computable $f$.
   - $k' <= g(k)$ for some computable $g$.
   - $(x,k)$, YES in A $<==>$ $(x',k')$, YES in B
@@ -1814,3 +1814,70 @@ While most of the evidence for why $W[1]$ is not in FPT is just 'smart' people h
 In 1997, it was shown that Turing Machine Quick Acceptence (given a turing machine $T$, $k in NN$ and input $i$; does $T$ accept $i$ in $k$ steps?) is $W[1]$ hard. As the turing machine could be non-deterministic, we sort of belive it is not in FPT.
 
 Finally, till a few weeks ago, ETH implies $"FPT" subset.neq W[1]$ but now that ETH is false, we don't know much.
+
+== Kernalization Hardness
+If both a primal problem with parameter $k$ and duel problem with parameter $n-k$ are in FPT (say planar vertex cover and planar independent set), then we can say some things about kernal sizes.
+
+#thm[
+  Let $pi, pi'$ be dual problems on graphs in the following sense: $(G,k) in pi <==> (G, n - k) in pi'$ when $n = |V(G)|$ and $pi, pi'$ are NP hard.
+
+  If $pi$ has a kernel with alpha k vertices and $pi'$ has a kernel with $alpha' k'$ vertices where $(alpha - 1) (alpha' - 1) < 1$ then P = NP.
+]
+
+#cor[
+  Planar independent set has a kernel with $4k$ vertices, so planar vertex cover has no kernel with $(4/3 - epsilon) k$ vertices.
+
+  Planar vertex cover has a kernal with $2k$ vertices, so planar independent set has no kernel with $(2 - epsilon) k$ vertices.
+]
+
+However, this is a rare sight as there are very few problems where we are interested in both it's primal and duel.
+
+But, the star problem is $k$-path. We had a FPT but nobody was able to find a 'good' kernel.Nobody was able to prove that it doesn't exist.
+
+The following assumption gave us machinary to do so: $"coNP" subset.eq.not "NP" slash "Poly"$ (where the latter is a turin machine that accpets a NP language with help of one advice string of length polynomial in the input) or $"PH" = Sigma_P^3$.
+
+How does this have anything to do with Kernalization?
+
+Consider $t$ many instances of the same problem $I_1, I_2, dots,I_t$ and $|I_j| << t$.
+
+Say we have a polytime algorithm that in $n + t$ time reduces to $I^*$ where:
+$
+I^* in pi <==> or.big_(j=1)^t (I_j in pi)
+$
+
+This seems unlikely. And people were able to show that inverting this, if it were possible, we could solve coSAT with polynomial advice.
+
+
+#definition(title: "OR-Composistion")[
+  An OR-Composistion of a parametrized problem $Q$ is an algorithm that given instances $(x_1,k), (x_2, k), dots, (x_t, k)$ of $Q$, takes time polynomial in $O((sum_i |x_i|) + k)$ and outputs one instance $(x^*, k^*)$ of $Q$ such that :
+    1. $(x^*, k^*) in Q <==>$ at least one $(x_i, k_i) in Q$.
+    2. $k^* <= "poly"(k)$ 
+]
+
+#thm[
+  If the unparameterized version of $Q$ is NP-hard, and $Q$ has an OR-composition then $Q$ has no polynomial kernel unless $"coNP" subset.eq "NP" slash "Poly"$.
+]
+
+#todo[k-path ka or-Composistion]
+
+In 2012, people showed that AND-composition also works.
+
+And once, all this is established, we can work by reduction where the size of kernals don't blow up beyond polytime.
+
+== Finer Bounds on Kernerls
+Say two players *Alice* and *Bob* are playing a game.
+
+They want to together determine if $x in L$.
+
+- Alice has the input $x$ and can do $"poly"(x)$ work. Needs to know the answer at the end.
+- Bob is all powerful and can compute anything.
+
+What could be a simple strategy? Send full $x$!
+
+We define the cost of the language to be the number of bits Alice needs to send to Bob to get the answer.
+
+#thm[
+  Vertex cover has no protocol of cost $O(n^(2 - epsilon))$ unless $"coNP" subset.eq "NP" slash "Poly"$
+]
+
+And why does this tell about kernel? Cause Alice could pre-process the kernelization.
